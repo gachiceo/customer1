@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>고객 응대 소통 유형 진단 테스트 (간편 버전)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React and ReactDOM CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <!-- Babel for JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // 20 Questions simplified for rapid reading and CS context
+    const questions = [
+      { id: 1, type: 'tofu', text: "고객의 무리한 요구를 거절하지 못하고 들어주는 편이다." },
+      { id: 6, type: 'pumpkin', text: "무리한 요구에는 정중하고 명확하게 안 된다고 거절한다." },
+      { id: 11, type: 'sarcastic', text: "겉으로는 웃으면서도 말투나 뉘앙스로 불쾌함을 표현한다." },
+      { id: 16, type: 'bulldozer', text: "고객의 말을 끝까지 듣지 않고 중간에 말을 끊으며 설명한다." },
+      { id: 2, type: 'tofu', text: "고객이 일반적인 짜증을 내더라도 아무런 선을 긋지 못하고 무조건 '죄송합니다'만 반복한다." },
+      { id: 7, type: 'pumpkin', text: "고객이 화를 내도 감정적으로 휩쓸리지 않고 차분하게 대안을 찾는다." },
+      { id: 12, type: 'sarcastic', text: "답답한 고객을 응대할 때 나도 모르게 한숨을 쉬거나 티를 낸다." },
+      { id: 17, type: 'bulldozer', text: "상황을 이해하려 하기보다 퉁명스럽고 지시하듯 안내한다." },
+      { id: 3, type: 'tofu', text: "고객 잘못인데도 일단 상황을 해결하려고 사과부터 하고 본다." },
+      { id: 8, type: 'pumpkin', text: "고객의 마음에 공감은 해주되, 억지 요구에는 분명히 선을 긋는다." },
+      { id: 13, type: 'sarcastic', text: "상담이 끝난 후 동료들에게 그 고객에 대한 원망을 쏟아낸다." },
+      { id: 18, type: 'bulldozer', text: "내 대처방식에 따지는 고객을 말싸움이나 논리로 이기려 든다." },
+      { id: 4, type: 'tofu', text: "화가 난 고객을 마주하면 쉽게 주눅이 들고 당황한다." },
+      { id: 9, type: 'pumpkin', text: "폭언을 하는 고객에게는 정중하게 멈춰달라고 단호히 경고한다." },
+      { id: 14, type: 'sarcastic', text: "고객이 모를 만한 어려운 전문용어나 규칙을 대며 대화를 마무리한다." },
+      { id: 19, type: 'bulldozer', text: "바쁘고 피곤하면 고객에게 나도 모르게 차갑고 딱딱하게 말한다." },
+      { id: 5, type: 'tofu', text: "갈등을 피하려고 규정보다 과도하게 양보하며 무마하려 한다." },
+      { id: 10, type: 'pumpkin', text: "예외를 바라는 고객에게 일관된 규칙과 기준을 골고루 적용한다." },
+      { id: 15, type: 'sarcastic', text: "고객이 실수를 하면 바로잡기 전에 은근히 면박이나 눈치를 준다." },
+      { id: 20, type: 'bulldozer', text: "고객의 기분을 풀어주기보다 정해진 절차대로 처리하기에 급급하다." }
+    ];
+
+    const typeDetails = {
+      pumpkin: {
+        title: "단호박형 (건강한 중심 응대형)",
+        color: "bg-emerald-500",
+        textColor: "text-emerald-600",
+        bgLight: "bg-emerald-50",
+        border: "border-emerald-200",
+        summary: "고객을 존중하면서도 나의 감정과 원칙을 가장 건강하게 지키는 최고 프로 스타일!",
+        desc: "고객의 감정 흔들기에 휘둘리지 않고 차분하게 중심을 아주 잘 잡고 계십니다. 불필요하게 기운을 빼지 않는 멋진 능력이 있으며, 공감과 거절을 적절하게 섞어 사용해 번아웃 위험도 매우 적습니다.",
+        warnings: [
+          "선을 너무 칼같이 그으면 고객이 다소 차갑고 기계적이라고 느낄 수 있습니다.",
+          "문제를 너무 완벽하게 해결하다 보니 정작 같이 일하는 동료들의 고충이나 피로감을 놓칠 수 있습니다.",
+          "원칙만 강하게 내세우기보다 가끔은 따뜻한 말 한마디가 상황을 더 빠르게 무마시킵니다."
+        ],
+        solutions: [
+          "스스로 토닥이기: 지금 너무 잘하고 있으니 나 자신에게 늘 칭찬을 아끼지 마세요.",
+          "쿠션 공감어 얹기: 규정을 말하기 전에 \"불편하셨겠어요\"라는 공감 한마디를 얹으면 훨씬 부드러워집니다.",
+          "노하우 공유하기: 멘탈을 굳건히 지키는 나만의 요령을 지친 동료들에게도 가볍게 전파해 보세요."
+        ]
+      },
+      tofu: {
+        title: "연두부형 (과잉 수용형)",
+        color: "bg-blue-400",
+        textColor: "text-blue-500",
+        bgLight: "bg-blue-50",
+        border: "border-blue-200",
+        summary: "고객의 요구를 다 들어주고 혼자서 속앓이를 하는 여린 마음을 가진 스타일",
+        desc: "고객 입장에서는 '매우 착하고 친절한 상담사'이지만, 정작 내 마음속은 엄청난 스트레스와 화로 무너지기 쉽습니다. 정당하게 거절하거나 나의 기분을 지켜주는 심리적 우산이 필요합니다.",
+        warnings: [
+          "계속 꾹 참고 양보하다 보면 한순간에 일하기 싫어지거나 마음의 병(소진)이 올 수 있습니다.",
+          "선의를 악용하여 계속해서 부당한 무리수를 요구하는 블랙컨슈머의 표적이 되기 쉽습니다.",
+          "내 잘못이 아닌데도 일단 사과부터 반복하면 도리어 회사의 과실을 인정하는 꼴이 될 수 있습니다."
+        ],
+        solutions: [
+          "내 탓하기 금지: 고객이 내는 화는 '나'가 아닌 '상황이나 회사'를 향한 것입니다. 절대 주눅 들지 마세요.",
+          "정중한 거절 거울치기: 무조건 \"죄송합니다\" 대신 \"도와드리고 싶지만 이 부분은 규정상 어렵습니다\"를 연습하세요.",
+          "즉각 SOS 외치기: 억지 요구나 과도한 요정으로 곤란할 때는 혼자 떠안지 말고 즉시 선배나 관리자에게 알리세요."
+        ]
+      },
+      sarcastic: {
+        title: "돌려까기형 (수동 공격형)",
+        color: "bg-amber-500",
+        textColor: "text-amber-600",
+        bgLight: "bg-amber-50",
+        border: "border-amber-200",
+        summary: "겉으로는 상냥하게 대하지만 말투나 태도로 은근히 답답함을 티 내는 스타일",
+        desc: "직접적으로 고객에게 화를 내진 않지만, 미세한 목소리 톤 변화나 한숨, 어려운 규칙 들이밀기 등으로 스트레스를 흘려내고 계시네요. 이는 고객에게 의도치 않은 컴플레인의 빌미를 줄 수 있습니다.",
+        warnings: [
+          "눈치 빠른 고객은 무시당했다는 느낌을 받아서 더 큰 악성 불만이나 컴플레인을 제기할 수 있습니다.",
+          "상담 후 동료들에게 쏟아내는 습관적인 불만 표출은 팀 전체의 긍정적인 분위기를 갉아먹습니다.",
+          "티 나지 않는 간접 반항은 결국 내 스트레스를 본질적으로 해결해 주지 못해 피로만 누적됩니다."
+        ],
+        solutions: [
+          "화가 날 땐 심호흡: 답답함이 밀려올 때는 행동으로 티 내지 말고 속으로 '후-' 하고 긴 숨을 한 번 크게 쉬어 보세요.",
+          "고객을 파트너로 바라보기: 고객은 싸워서 이겨야 할 적이 아닌, 내 설명으로 안정을 얻어야 할 서툰 사람입니다.",
+          "물 한 잔의 여유: 응대 종료 후 원망을 쏟아내기 전에 시원한 물 한 잔 마시며 혼자만의 환기 시간을 가지세요."
+        ]
+      },
+      bulldozer: {
+        title: "불도저형 (강압 설명형)",
+        color: "bg-rose-500",
+        textColor: "text-rose-600",
+        bgLight: "bg-rose-50",
+        border: "border-rose-200",
+        summary: "고객의 기분은 신경 쓰지 않고 오직 가이드와 결과만 세차게 밀어붙이는 스타일",
+        desc: "업무 처리 속도와 정확성은 1등일 수 있으나, 고객 마음을 보듬어주지 않아 '불친절하다'거나 '말이 안 통한다'는 차가운 오해를 사기 쉽습니다. 고객과의 불필요한 고집 대립이 일어나는 주원인이 됩니다.",
+        warnings: [
+          "옳고 그름만 지나치게 따지다 보면 고객과 잦은 말싸움이나 불필요한 자존심 싸움으로 번집니다.",
+          "고객의 말을 중간에 잘라먹거나 가르치려는 태도는 결국 2차 고객 불만을 가장 많이 생산하게 됩니다.",
+          "업무 지식은 완벽하지만 고객이 마음을 닫아버려 대화 시간이 오히려 길어질 수 있습니다."
+        ],
+        solutions: [
+          "3초만 참고 끝까지 듣기: 고객이 말을 시작하면 급하게 끼어들거나 결론을 내리지 말고 끝까지 들어주세요.",
+          "우선 공감하고 안내하기: \"그게 아니고요\"라는 말 대신 \"아, 그러셨군요\"라는 공감 한마디를 먼저 얹어주세요.",
+          "상냥한 조율 연습: 정보 전달만큼이나 '부드러운 말투와 조용한 억양'이 민원을 막는 열쇠임을 기억하세요."
+        ]
+      }
+    };
+
+    function App() {
+      const [phase, setPhase] = useState('welcome'); // 'welcome', 'quiz', 'result'
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [answers, setAnswers] = useState({}); // { questionId: score }
+
+      const handleSelectScore = (score) => {
+        const currentQuestion = questions[currentIndex];
+        const newAnswers = { ...answers, [currentQuestion.id]: score };
+        setAnswers(newAnswers);
+
+        if (currentIndex < questions.length - 1) {
+          setCurrentIndex(currentIndex + 1);
+        } else {
+          setPhase('result');
+        }
+      };
+
+      const handlePrev = () => {
+        if (currentIndex > 0) {
+          setCurrentIndex(currentIndex - 1);
+        }
+      };
+
+      const handleRestart = () => {
+        setAnswers({});
+        setCurrentIndex(0);
+        setPhase('welcome');
+      };
+
+      // Calculate Results (Highest score type wins)
+      const getScores = () => {
+        const scores = { tofu: 0, pumpkin: 0, sarcastic: 0, bulldozer: 0 };
+        questions.forEach(q => {
+          const score = answers[q.id] || 0;
+          scores[q.type] += score;
+        });
+        return scores;
+      };
+
+      const scores = getScores();
+      const maxScoreType = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+
+      return (
+        <div className="max-w-2xl mx-auto px-4 py-8 md:py-12">
+          {/* Header */}
+          <header className="text-center mb-8">
+            <span className="inline-block bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full font-semibold uppercase tracking-wider mb-2">
+              Customer Response Clinic
+            </span>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+              고객 응대 소통 유형 진단 테스트
+            </h1>
+            <p className="text-xs md:text-sm text-slate-500 mt-2 leading-relaxed">
+              본 진단은 심리치료사의 소통 분석 모델(<span className="font-semibold text-slate-600">image_c02031.jpg</span>)을 CS/고객 응대 환경에 맞춰 정밀 재구성했습니다.
+            </p>
+          </header>
+
+          {/* Welcome Phase */}
+          {phase === 'welcome' && (
+            <div className="bg-white rounded-2xl shadow-xl p-6 md:p-8 border border-slate-100 transition-all">
+              <div className="text-center mb-6">
+                <p className="text-slate-600 leading-relaxed mb-6 text-sm md:text-base">
+                  매일 다양한 고객을 마주하며 느끼는 스트레스와 감정 노동! <br/>
+                  나는 갈등 상황에서 내 마인드와 선을 건강하게 지키는 <strong>단호박형</strong> 서포터일까요? <br/>
+                  아니면 혹시 나도 모르게 고객과 감정 싸움을 하거나 무조건 맞추는 응대를 하고 있을까요? <br/><br/>
+                  20개의 실제 응대 상황별 문항을 통해 나의 숨겨진 CS 소통 스타일을 발견하고,<br/>
+                  감정 소모를 줄이면서 전문성을 높이는 나만의 맞춤 해결책을 만나보세요.
+                </p>
+                <div className="grid grid-cols-2 gap-3 max-w-md mx-auto text-left text-xs mb-8">
+                  <div className="p-3 bg-blue-50 rounded-lg border border-blue-100">
+                    <span className="font-bold text-blue-700">🥛 연두부형 (과잉 수용)</span>
+                    <p className="text-slate-500 mt-1">고객 요구를 모두 허용하고 주눅 들어 무조건 맞춰주는 방식</p>
+                  </div>
+                  <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-100">
+                    <span className="font-bold text-emerald-700">🎃 단호박형 (건강한 중심) 🌟</span>
+                    <p className="text-slate-500 mt-1">내 무게 중심을 잡고 친절하되 명확하게 대응하는 소통</p>
+                  </div>
+                  <div className="p-3 bg-amber-50 rounded-lg border border-amber-100">
+                    <span className="font-bold text-amber-700">🔄 돌려까기형 (수동 공격)</span>
+                    <p className="text-slate-500 mt-1">앞에선 친절한 척 뒤에서 눈치를 주며 상대를 혼란스럽게 함</p>
+                  </div>
+                  <div className="p-3 bg-rose-50 rounded-lg border border-rose-100">
+                    <span className="font-bold text-rose-700">🚜 불도저형 (강압 설명)</span>
+                    <p className="text-slate-500 mt-1">경청이나 배려 없이 자기 할 말과 규정만 윽박지르듯 지시함</p>
+                  </div>
+                </div>
+              </div>
+              <button 
+                onClick={() => setPhase('quiz')}
+                className="w-full bg-gradient-to-r from-slate-900 to-slate-800 text-white font-semibold py-4 rounded-xl shadow-lg hover:from-slate-800 hover:to-slate-700 transition transform active:scale-95"
+              >
+                자가 진단 시작하기 (총 20문항)
+              </button>
+            </div>
+          )}
+
+          {/* Quiz Phase */}
+          {phase === 'quiz' && (
+            <div className="bg-white rounded-2xl shadow-xl p-6 md:p-8 border border-slate-100 transition-all">
+              {/* Progress */}
+              <div className="mb-6">
+                <div className="flex justify-between items-center text-xs text-slate-400 mb-2">
+                  <span>문항 {currentIndex + 1} / {questions.length}</span>
+                  <span>진행률 {Math.round(((currentIndex) / questions.length) * 100)}%</span>
+                </div>
+                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div 
+                    className="bg-slate-900 h-full transition-all duration-300"
+                    style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* Question Text */}
+              <div className="min-h-[120px] flex flex-col justify-center py-4">
+                <span className="text-blue-500 font-bold text-sm mb-1">고객 응대 시 나의 대처 방식</span>
+                <h2 className="text-lg md:text-xl font-bold text-slate-800 leading-snug">
+                  {questions[currentIndex].text}
+                </h2>
+              </div>
+
+              {/* Answer Buttons (3-Option Scale) */}
+              <div className="space-y-3 mt-6">
+                {[
+                  { score: 5, label: "그렇다", desc: "나와 꽤 가깝거나 주로 이렇다", color: "hover:border-emerald-600 hover:bg-emerald-50 text-slate-900" },
+                  { score: 3, label: "경우에 따라 다르다", desc: "그럴 때도 있고 아닐 때도 있다", color: "hover:border-amber-600 hover:bg-amber-50 text-slate-700" },
+                  { score: 1, label: "그렇지 않다", desc: "나와 멀거나 전혀 그렇지 않다", color: "hover:border-rose-600 hover:bg-rose-50 text-slate-500" }
+                ].map((option) => (
+                  <button
+                    key={option.score}
+                    onClick={() => handleSelectScore(option.score)}
+                    className={`w-full py-4 px-6 rounded-xl border border-slate-200 text-left transition-all flex flex-col group active:scale-98 ${option.color}`}
+                  >
+                    <div className="flex items-center justify-between w-full">
+                      <span className="font-bold text-base">{option.label}</span>
+                      <span className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-xs group-hover:bg-slate-900 group-hover:text-white transition-all font-bold">
+                        {option.score === 5 ? '✓' : option.score === 3 ? '▲' : '✗'}
+                      </span>
+                    </div>
+                    <span className="text-xs text-slate-400 mt-1">{option.desc}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Navigation Back */}
+              {currentIndex > 0 && (
+                <button
+                  onClick={handlePrev}
+                  className="mt-6 flex items-center text-xs text-slate-400 hover:text-slate-600 font-semibold transition"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                  이전 문항으로 돌아가기
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Result Phase */}
+          {phase === 'result' && (
+            <div className="space-y-6">
+              {/* Primary Style Display Card */}
+              <div className="bg-white rounded-2xl shadow-xl p-6 md:p-8 border border-slate-100 transition-all">
+                <div className="text-center pb-6 border-b border-slate-100">
+                  <span className="text-xs font-bold text-slate-400 tracking-wider">당신의 지배적인 고객 응대 유형</span>
+                  
+                  {/* Dominant Type Highlighted */}
+                  <div className={`inline-block mt-4 px-4 py-2 rounded-xl text-white font-extrabold text-sm ${typeDetails[maxScoreType].color}`}>
+                    종합 결과 진단 완료
+                  </div>
+                  
+                  <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3">
+                    {typeDetails[maxScoreType].title}
+                  </h2>
+                  
+                  <p className="text-sm text-slate-500 mt-3 leading-relaxed max-w-md mx-auto font-medium">
+                    "{typeDetails[maxScoreType].summary}"
+                  </p>
+                </div>
+
+                {/* Detailed Analysis Section (Only the Dominant Type's info) */}
+                <div className="space-y-6 pt-6">
+                  
+                  {/* 1. 간단 유형 설명 */}
+                  <div className={`p-5 rounded-xl border ${typeDetails[maxScoreType].border} ${typeDetails[maxScoreType].bgLight}`}>
+                    <h3 className="font-bold text-slate-800 flex items-center text-sm mb-2">
+                      <span className="text-base mr-1">🔍</span>
+                      나의 응대 스타일 요약 분석
+                    </h3>
+                    <p className="text-sm text-slate-700 leading-relaxed font-normal">
+                      {typeDetails[maxScoreType].desc}
+                    </p>
+                  </div>
+
+                  {/* 2. 조심해야 할 것 정리 */}
+                  <div className="p-5 bg-rose-50/40 rounded-xl border border-rose-100">
+                    <h3 className="font-bold text-rose-800 flex items-center text-sm mb-3">
+                      <span className="text-base mr-1.5">⚠️</span>
+                      내가 꼭 조심해야 할 점!
+                    </h3>
+                    <ul className="space-y-2.5">
+                      {typeDetails[maxScoreType].warnings.map((warn, index) => (
+                        <li key={index} className="flex items-start text-xs md:text-sm text-slate-600 leading-relaxed">
+                          <span className="text-rose-500 font-extrabold mr-2 flex-shrink-0">•</span>
+                          <span>{warn}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* 3. 간단 쉬운 솔루션 3가지 */}
+                  <div className="space-y-4">
+                    <h3 className="font-extrabold text-slate-800 flex items-center text-base">
+                      <span className="w-2.5 h-4 bg-slate-900 rounded mr-2 inline-block"></span>
+                      지금 당장 실천하는 쉬운 솔루션 3가지
+                    </h3>
+                    
+                    <div className="space-y-3">
+                      {typeDetails[maxScoreType].solutions.map((sol, index) => {
+                        const [title, desc] = sol.split(': ');
+                        return (
+                          <div key={index} className="flex items-start p-4 bg-slate-50 rounded-xl border border-slate-100 transition hover:bg-slate-100/50">
+                            <span className="flex-shrink-0 w-8 h-8 rounded-full bg-slate-950 text-white font-bold text-xs flex items-center justify-center mr-3 mt-0.5 shadow-sm">
+                              0{index + 1}
+                            </span>
+                            <div>
+                              <h4 className="font-bold text-slate-900 text-sm">{title}</h4>
+                              {desc && <p className="text-xs text-slate-500 mt-1 leading-relaxed">{desc}</p>}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-4">
+                <button
+                  onClick={handleRestart}
+                  className="flex-1 py-4 bg-slate-900 text-white font-bold rounded-xl shadow-lg hover:bg-slate-800 transition transform active:scale-95 text-center text-sm"
+                >
+                  테스트 다시 하기
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
